@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contador de Clics y Tiempo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-4 sm:p-8">
+
+    <div class="bg-white p-6 sm:p-10 rounded-3xl shadow-2xl w-full max-w-lg text-center flex flex-col items-center">
+        <h1 class="text-3xl sm:text-4xl font-bold mb-6 text-gray-800">Contador de Clics y Tiempo</h1>
+        
+        <!-- Botón principal para contar clics -->
+        <button id="clickButton" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-full shadow-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50">
+            ¡Haz clic aquí!
+        </button>
+
+        <!-- Contadores y resultados -->
+        <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-6 w-full">
+            <div class="bg-blue-100 p-4 rounded-xl shadow-inner flex flex-col items-center">
+                <span class="text-xl sm:text-2xl font-bold text-blue-800" id="clickCount">0</span>
+                <span class="text-sm text-blue-600 mt-1">Clics totales</span>
+            </div>
+            
+            <div class="bg-green-100 p-4 rounded-xl shadow-inner flex flex-col items-center">
+                <span class="text-xl sm:text-2xl font-bold text-green-800" id="timeElapsed">0.00</span>
+                <span class="text-sm text-green-600 mt-1">Tiempo transcurrido (s)</span>
+            </div>
+            
+            <div class="bg-purple-100 p-4 rounded-xl shadow-inner flex flex-col items-center">
+                <span class="text-xl sm:text-2xl font-bold text-purple-800" id="avgTime">0.00</span>
+                <span class="text-sm text-purple-600 mt-1">Tiempo promedio (s)</span>
+            </div>
+
+            <div class="bg-red-100 p-4 rounded-xl shadow-inner flex flex-col items-center">
+                <span class="text-xl sm:text-2xl font-bold text-red-800" id="lastInterval">0.00</span>
+                <span class="text-sm text-red-600 mt-1">Último intervalo (s)</span>
+            </div>
+        </div>
+
+        <!-- Botón para reiniciar -->
+        <button id="resetButton" class="mt-6 bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-6 rounded-full shadow-md transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gray-400">
+            Reiniciar
+        </button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Referencias a los elementos del DOM
+            const clickButton = document.getElementById('clickButton');
+            const resetButton = document.getElementById('resetButton');
+            const clickCountElement = document.getElementById('clickCount');
+            const timeElapsedElement = document.getElementById('timeElapsed');
+            const avgTimeElement = document.getElementById('avgTime');
+            const lastIntervalElement = document.getElementById('lastInterval');
+
+            // Variables para el estado de la aplicación
+            let clickCount = 0;
+            let lastClickTime = null;
+            let startTime = null;
+
+            // Función para actualizar los contadores
+            function updateCounters() {
+                const currentTime = Date.now();
+                const totalElapsedTime = (currentTime - startTime) / 1000;
+                
+                // Actualizar tiempo transcurrido
+                timeElapsedElement.textContent = totalElapsedTime.toFixed(2);
+
+                // Calcular y actualizar tiempo promedio solo si hay clics
+                if (clickCount > 0) {
+                    const avgTime = totalElapsedTime / clickCount;
+                    avgTimeElement.textContent = avgTime.toFixed(2);
+                }
+            }
+
+            // Manejador de eventos para el botón de clic
+            clickButton.addEventListener('click', () => {
+                const currentTime = Date.now();
+                
+                // Inicializar el tiempo de inicio en el primer clic
+                if (startTime === null) {
+                    startTime = currentTime;
+                }
+
+                // Calcular el tiempo del último intervalo si no es el primer clic
+                if (lastClickTime !== null) {
+                    const interval = (currentTime - lastClickTime) / 1000;
+                    lastIntervalElement.textContent = interval.toFixed(2);
+                }
+
+                // Incrementar el contador de clics y actualizar el tiempo del último clic
+                clickCount++;
+                lastClickTime = currentTime;
+                
+                // Actualizar la visualización de los clics
+                clickCountElement.textContent = clickCount;
+
+                // Llamar a la función de actualización de contadores
+                updateCounters();
+            });
+
+            // Manejador de eventos para el botón de reinicio
+            resetButton.addEventListener('click', () => {
+                clickCount = 0;
+                lastClickTime = null;
+                startTime = null;
+
+                // Resetear los elementos del DOM a sus valores iniciales
+                clickCountElement.textContent = '0';
+                timeElapsedElement.textContent = '0.00';
+                avgTimeElement.textContent = '0.00';
+                lastIntervalElement.textContent = '0.00';
+
+                // Mostrar mensaje de éxito o feedback visual
+                console.log('Contador reiniciado.');
+            });
+
+            // Actualizar el tiempo transcurrido cada 100 milisegundos
+            setInterval(() => {
+                if (startTime !== null) {
+                    updateCounters();
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>
